@@ -50,7 +50,10 @@ export function useInventory(gid) {
   useEffect(() => { load() }, [load])
 
   const lookup = useCallback(
-    (serial) => rows.find((r) => r['S/N']?.trim() === serial.trim()) ?? null,
+    (serial) => {
+      const needle = serial.trim().toLowerCase()
+      return rows.find((r) => r['S/N']?.trim().toLowerCase() === needle) ?? null
+    },
     [rows]
   )
 
