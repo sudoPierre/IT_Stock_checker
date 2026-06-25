@@ -31,6 +31,11 @@ export function useInventory(gid) {
       header: true,
       skipEmptyLines: true,
       transformHeader: (h) => h.trim(),
+      beforeFirstChunk: (chunk) => {
+        const lines = chunk.split('\n')
+        const idx = lines.findIndex(l => l.includes('S/N'))
+        return idx > 0 ? lines.slice(idx).join('\n') : chunk
+      },
       complete: ({ data, errors }) => {
         if (errors.length) {
           setStatus('error')
@@ -52,7 +57,10 @@ export function useInventory(gid) {
   const lookup = useCallback(
     (serial) => {
       const needle = serial.trim().toLowerCase()
-      return rows.find((r) => r['S/N']?.trim().toLowerCase() === needle) ?? null
+      return rows.find((r) => {
+        const sn = r['S/N']?.trim().replace(/^"+|"+$/g, '').trim().toLowerCase()
+        return sn === needle
+      }) ?? null
     },
     [rows]
   )
